@@ -1,0 +1,11 @@
+env: eks
+namespace: fabric
+domain: fabric.votium.click
+https_port: 443
+kube_context: votium-eks   # alias que crea: aws eks update-kubeconfig --alias votium-eks
+peers_per_org: 2
+output_dir: base-eks
+aws:
+  region: us-east-1
+images:
+  registry: auto           # se resuelve con: <cuenta>.dkr.ecr.<región>.amazonaws.com

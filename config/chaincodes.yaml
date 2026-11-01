@@ -1,0 +1,23 @@
+# install_on: "all" o una lista de orgs. La política admite group: <grupo> u orgs: [..]
+chaincodes:
+  - name: voting
+    source: chaincode/voting
+    image_repo: votium/cc-voting
+    version: "1.0"
+    sequence: 1
+    policy: {type: n_of, n: 3, role: peer, group: governors}
+    install_on: all
+  - name: election-admin
+    source: chaincode/election-admin
+    image_repo: votium/cc-election-admin
+    version: "1.0"
+    sequence: 1
+    policy: {type: all, role: peer, group: governors}
+    install_on: all
+  - name: candidates
+    source: chaincode/candidates
+    image_repo: votium/cc-candidates
+    version: "1.0"
+    sequence: 1
+    policy: {type: all, role: peer, group: administrative}
+    install_on: all
