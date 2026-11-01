@@ -1,0 +1,227 @@
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: ${ORG}-${PEER}-tls-cert
+spec:
+  isCA: false
+  usages:
+    - digital signature
+    - key encipherment
+    - server auth
+    - client auth
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  dnsNames:
+    - localhost
+    - ${ORG}-${PEER}
+    - ${ORG}-${PEER}.${NS}.svc.cluster.local
+    - ${ORG}-${PEER}.${DOMAIN}
+    - ${ORG}-peer-gateway-svc
+    - ${ORG}-peer-gateway-svc.${NS}.svc.cluster.local
+    - ${ORG}-peer-gateway-svc.${DOMAIN}
+  ipAddresses:
+    - 127.0.0.1
+  secretName: ${ORG}-${PEER}-tls-cert
+  issuerRef:
+    name: ${ORG}-tls-cert-issuer
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: data-${ORG}-${PEER}
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: couchdb-${ORG}-${PEER}
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Gi
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ${ORG}-${PEER}-config
+data:
+  FABRIC_CFG_PATH: /var/hyperledger/fabric/config
+  FABRIC_LOGGING_SPEC: INFO
+  CORE_PEER_TLS_ENABLED: "true"
+  CORE_PEER_TLS_CLIENTAUTHREQUIRED: "true"
+  CORE_PEER_TLS_CERT_FILE: /var/hyperledger/fabric/config/tls/tls.crt
+  CORE_PEER_TLS_KEY_FILE: /var/hyperledger/fabric/config/tls/tls.key
+  CORE_PEER_TLS_ROOTCERT_FILE: /var/hyperledger/fabric/config/tls/ca.crt
+  CORE_PEER_ID: ${ORG}-${PEER}.${ORG}.example.com
+  CORE_PEER_ADDRESS: ${ORG}-${PEER}:7051
+  CORE_PEER_LISTENADDRESS: 0.0.0.0:7051
+  CORE_PEER_CHAINCODEADDRESS: ${ORG}-${PEER}:7052
+  CORE_PEER_CHAINCODELISTENADDRESS: 0.0.0.0:7052
+  CORE_PEER_GOSSIP_BOOTSTRAP: ${ORG}-${OTHER_PEER}:7051
+  CORE_PEER_GOSSIP_EXTERNALENDPOINT: ${ORG}-${PEER}.${NS}.svc.cluster.local:7051
+  CORE_PEER_GOSSIP_USELEADERELECTION: "true"
+  CORE_PEER_GOSSIP_ORGLEADER: "false"
+  CORE_PEER_GOSSIP_STATE_ENABLED: "true"
+  CORE_PEER_LOCALMSPID: ${MSP}
+  CORE_PEER_MSPCONFIGPATH: /var/hyperledger/fabric/organizations/peerOrganizations/${ORG}.example.com/peers/${ORG}-${PEER}.${ORG}.example.com/msp
+  CORE_OPERATIONS_LISTENADDRESS: 0.0.0.0:9443
+  CORE_PEER_FILESYSTEMPATH: /var/hyperledger/fabric/data/${ORG}-${PEER}.${ORG}.example.com
+  CORE_LEDGER_SNAPSHOTS_ROOTDIR: /var/hyperledger/fabric/data/${ORG}-${PEER}.${ORG}.example.com/snapshots
+  CHAINCODE_AS_A_SERVICE_BUILDER_CONFIG: "{\"peername\":\"${ORG}${PEER}\"}"
+  FABRIC_K8S_BUILDER_OBJECT_NAME_PREFIX: ${ORG}-${PEER}-cc
+  CORE_LEDGER_STATE_STATEDATABASE: CouchDB
+  CORE_LEDGER_STATE_COUCHDBCONFIG_MAXRETRIESONSTARTUP: "20"
+  CORE_LEDGER_STATE_COUCHDBCONFIG_COUCHDBADDRESS: localhost:5984
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ${ORG}-${PEER}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: ${ORG}-${PEER}
+  template:
+    metadata:
+      labels:
+        app: ${ORG}-${PEER}
+        org: ${ORG}
+        fabric-role: peer
+    spec:
+      initContainers:
+        - name: install-k8s-builder
+          image: ghcr.io/hyperledger-labs/fabric-builder-k8s/k8s-fabric-peer:${BUILDER_VERSION}
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c", "cp -a /opt/hyperledger/k8s_builder /builders/"]
+          volumeMounts:
+            - name: builders
+              mountPath: /builders
+      containers:
+        - name: main
+          image: ghcr.io/hyperledger/fabric-peer:${FABRIC_VERSION}
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef:
+                name: ${ORG}-${PEER}-config
+          env:
+            - name: CORE_LEDGER_STATE_COUCHDBCONFIG_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: couchdb-credentials
+                  key: username
+            - name: CORE_LEDGER_STATE_COUCHDBCONFIG_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: couchdb-credentials
+                  key: password
+          ports:
+            - containerPort: 7051
+            - containerPort: 7052
+            - containerPort: 9443
+          resources:
+            requests: {cpu: 100m, memory: 192Mi}
+            limits: {memory: 512Mi}
+          volumeMounts:
+            - name: peer-data
+              mountPath: /var/hyperledger/fabric/data
+            - name: builders
+              mountPath: /var/hyperledger/fabric/external_builders
+            - name: node-msp
+              mountPath: /var/hyperledger/fabric/organizations/peerOrganizations/${ORG}.example.com/peers/${ORG}-${PEER}.${ORG}.example.com/msp
+              readOnly: true
+            - name: fabric-config
+              mountPath: /var/hyperledger/fabric/config
+            - name: tls-cert-volume
+              mountPath: /var/hyperledger/fabric/config/tls
+              readOnly: true
+        - name: couchdb
+          image: couchdb:${COUCHDB_VERSION}
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: COUCHDB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: couchdb-credentials
+                  key: username
+            - name: COUCHDB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: couchdb-credentials
+                  key: password
+          ports:
+            - containerPort: 5984
+          resources:
+            requests: {cpu: 100m, memory: 1Gi}
+            limits: {memory: 2Gi}
+          volumeMounts:
+            - name: couchdb-data
+              mountPath: /opt/couchdb/data
+              subPath: couchdb
+      volumes:
+        - name: peer-data
+          persistentVolumeClaim:
+            claimName: data-${ORG}-${PEER}
+        - name: couchdb-data
+          persistentVolumeClaim:
+            claimName: couchdb-${ORG}-${PEER}
+        - name: builders
+          emptyDir: {}
+        - name: node-msp
+          secret:
+            secretName: ${ORG}-${PEER}-msp
+            items:
+              - {key: cert.pem, path: signcerts/cert.pem}
+              - {key: key.pem, path: keystore/key.pem}
+              - {key: ca.pem, path: cacerts/${ORG}-ca.pem}
+              - {key: config.yaml, path: config.yaml}
+        - name: fabric-config
+          configMap:
+            name: ${ORG}-config
+        - name: tls-cert-volume
+          secret:
+            secretName: ${ORG}-${PEER}-tls-cert
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ${ORG}-${PEER}
+spec:
+  ports:
+    - name: grpc
+      port: 7051
+      protocol: TCP
+    - name: chaincode
+      port: 7052
+      protocol: TCP
+    - name: operations
+      port: 9443
+      protocol: TCP
+  selector:
+    app: ${ORG}-${PEER}
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRouteTCP
+metadata:
+  name: ${ORG}-${PEER}
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: HostSNI(`${ORG}-${PEER}.${DOMAIN}`)
+      services:
+        - name: ${ORG}-${PEER}
+          port: 7051
+  tls:
+    passthrough: true

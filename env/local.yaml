@@ -1,0 +1,15 @@
+env: local
+namespace: fabric
+domain: localho.st
+https_port: 443
+kube_context: kind-votium-fabric
+peers_per_org: 1          # limitado por la memoria de Docker Desktop
+output_dir: base
+cluster:
+  kind_name: votium-fabric
+  registry_name: kind-registry
+  registry_port: 5000
+  cert_manager_version: v1.21.3
+  traefik_chart_version: 42.2.0
+images:
+  registry: localhost:5000

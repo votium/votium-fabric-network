@@ -1,0 +1,43 @@
+# Fuente única de la definición de la red. Los scripts y las plantillas leen de aquí.
+network:
+  channel: votium-channel
+
+fabric:
+  version: 2.5.16
+  ca_version: 1.5.17
+  couchdb_version: 3.4.2
+  builder_version: 0.15.1
+
+orderer:
+  msp_id: OrdererMSP
+  count: 5
+  raft:
+    tick_interval: 500ms
+    election_tick: 10
+    heartbeat_tick: 1
+    max_inflight_blocks: 5
+    snapshot_interval_size: 16 MB
+  batch:
+    timeout: 2s
+    max_message_count: 10
+    absolute_max_bytes: 99 MB
+    preferred_max_bytes: 512 KB
+
+# Convención: ids org1..orgN, en orden. El orderer es siempre org0.
+orgs:
+  - {id: org1, msp: Org1MSP, name: "Secretaría General"}
+  - {id: org2, msp: Org2MSP, name: "Vicerrectoría Académica"}
+  - {id: org3, msp: Org3MSP, name: "Representantes de Estudiantes"}
+  - {id: org4, msp: Org4MSP, name: "Representantes de Profesores"}
+  - {id: org5, msp: Org5MSP, name: "Auditor (Testigos)"}
+
+# Grupos reutilizables por las políticas
+groups:
+  governors: [org1, org2, org3, org4]
+  administrative: [org1, org2]
+
+# Políticas del canal. type: all | any | n_of ; role: peer | admin | member | client
+channel_policies:
+  admins:      {type: all, role: admin, group: governors}
+  lifecycle:   {type: all, role: peer,  group: governors}
+  endorsement: {type: all, role: peer,  group: governors}

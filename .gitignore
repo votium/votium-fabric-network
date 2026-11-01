@@ -1,0 +1,6 @@
+build/
+base/
+base-eks/
+overlays/eks/
+node_modules/
+.DS_Store
