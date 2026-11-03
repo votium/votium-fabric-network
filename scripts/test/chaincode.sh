@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 source "$(dirname "$0")/../lib.sh"
+source "$ROOT/scripts/lib/testing.sh"
 CH="${CHANNEL_NAME:-votium-channel}"
 ORDERER="org0-orderer1.${DOMAIN}:${HTTPS_PORT}"
 OTLS="$BUILD/channel-msp/ordererOrganizations/org0/msp/tlscacerts/tlsca-signcert.pem"
@@ -8,17 +9,7 @@ FAILED=0
 E="e$(date +%s)"
 h() { printf '%s-%s' "$1" "$E" | shasum -a 256 | cut -d' ' -f1; }
 
-expect() {
-  local want=$1 name=$2 out rc; shift 2
-  out=$("$@" 2>&1); rc=$?
-  if { [ "$want" = pass ] && [ $rc -eq 0 ]; } || { [ "$want" = fail ] && [ $rc -ne 0 ]; }; then
-    echo "OK     $name"
-  else
-    echo "FALLO  $name (rc=$rc, esperado: $want)"; echo "$out" | tail -4; FAILED=1
-  fi
-}
 
-cargs() { local fn=$1; shift; jq -cn --arg f "$fn" '{function:$f,Args:$ARGS.positional}' --args "$@"; }
 
 invoke() {  # invoke <org_cliente> <cc> <json> <orgs_endosantes...>
   local as=$1 cc=$2 args=$3 o; shift 3

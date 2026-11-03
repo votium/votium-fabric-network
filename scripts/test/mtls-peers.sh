@@ -1,18 +1,10 @@
 #!/usr/bin/env bash
 source "$(dirname "$0")/../lib.sh"
+source "$ROOT/scripts/lib/testing.sh"
 CH="${CHANNEL_NAME:-votium-channel}"
 set +e
 FAILED=0
 
-expect() {  # expect pass|fail nombre comando...
-  local want=$1 name=$2 out rc; shift 2
-  out=$("$@" 2>&1); rc=$?
-  if { [ "$want" = pass ] && [ $rc -eq 0 ]; } || { [ "$want" = fail ] && [ $rc -ne 0 ]; }; then
-    echo "OK     $name"
-  else
-    echo "FALLO  $name (rc=$rc, esperado: $want)"; echo "$out" | tail -3; FAILED=1
-  fi
-}
 
 t_con_cert()  { peer_env org1 peer1; peer channel getinfo -c "$CH"; }
 t_sin_cert()  { peer_env org1 peer1
