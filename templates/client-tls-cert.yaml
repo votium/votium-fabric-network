@@ -5,6 +5,8 @@ metadata:
   name: ${ORG}-client-tls-cert
 spec:
   isCA: false
+  duration: 8760h
+  renewBefore: 720h
   commonName: ${ORG}-client
   usages:
     - digital signature
@@ -12,6 +14,7 @@ spec:
     - client auth
   privateKey:
     algorithm: ECDSA
+    rotationPolicy: Never
     size: 256
   secretName: ${ORG}-client-tls-cert
   issuerRef:

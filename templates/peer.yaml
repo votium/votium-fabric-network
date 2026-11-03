@@ -5,6 +5,8 @@ metadata:
   name: ${ORG}-${PEER}-tls-cert
 spec:
   isCA: false
+  duration: 8760h
+  renewBefore: 720h
   usages:
     - digital signature
     - key encipherment
@@ -12,6 +14,7 @@ spec:
     - client auth
   privateKey:
     algorithm: ECDSA
+    rotationPolicy: Never
     size: 256
   dnsNames:
     - localhost

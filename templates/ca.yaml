@@ -5,8 +5,11 @@ metadata:
   name: ${ORG}-ca-tls-cert
 spec:
   isCA: false
+  duration: 8760h
+  renewBefore: 720h
   privateKey:
     algorithm: ECDSA
+    rotationPolicy: Never
     size: 256
   dnsNames:
     - localhost
