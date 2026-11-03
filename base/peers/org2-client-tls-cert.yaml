@@ -1,0 +1,18 @@
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: org2-client-tls-cert
+spec:
+  isCA: false
+  commonName: org2-client
+  usages:
+    - digital signature
+    - key encipherment
+    - client auth
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  secretName: org2-client-tls-cert
+  issuerRef:
+    name: org2-tls-cert-issuer
