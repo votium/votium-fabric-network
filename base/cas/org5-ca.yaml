@@ -1,0 +1,119 @@
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: org5-ca-tls-cert
+spec:
+  isCA: false
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  dnsNames:
+    - localhost
+    - org5-ca
+    - org5-ca.fabric.svc.cluster.local
+    - org5-ca.localho.st
+  ipAddresses:
+    - 127.0.0.1
+  secretName: org5-ca-tls-cert
+  issuerRef:
+    name: org5-tls-cert-issuer
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: data-org5-ca
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: org5-ca
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: org5-ca
+  template:
+    metadata:
+      labels:
+        app: org5-ca
+    spec:
+      containers:
+        - name: main
+          image: ghcr.io/hyperledger/fabric-ca:1.5.17
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: FABRIC_CA_SERVER_CA_NAME
+              value: "org5-ca"
+            - name: FABRIC_CA_SERVER_DEBUG
+              value: "false"
+            - name: FABRIC_CA_SERVER_HOME
+              value: "/var/hyperledger/fabric-ca-server"
+            - name: FABRIC_CA_SERVER_TLS_CERTFILE
+              value: "/var/hyperledger/fabric/config/tls/tls.crt"
+            - name: FABRIC_CA_SERVER_TLS_KEYFILE
+              value: "/var/hyperledger/fabric/config/tls/tls.key"
+          ports:
+            - containerPort: 443
+          resources:
+            requests: {cpu: 50m, memory: 32Mi}
+            limits: {memory: 128Mi}
+          volumeMounts:
+            - name: ca-data
+              mountPath: /var/hyperledger/fabric-ca-server
+            - name: fabric-config
+              mountPath: /var/hyperledger/fabric-ca-server/fabric-ca-server-config.yaml
+              subPath: fabric-ca-server-config.yaml
+            - name: tls-cert-volume
+              mountPath: /var/hyperledger/fabric/config/tls
+              readOnly: true
+          readinessProbe:
+            tcpSocket:
+              port: 443
+            initialDelaySeconds: 2
+            periodSeconds: 5
+      volumes:
+        - name: ca-data
+          persistentVolumeClaim:
+            claimName: data-org5-ca
+        - name: fabric-config
+          secret:
+            secretName: org5-ca-config
+        - name: tls-cert-volume
+          secret:
+            secretName: org5-ca-tls-cert
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: org5-ca
+spec:
+  ports:
+    - name: https
+      port: 443
+      protocol: TCP
+  selector:
+    app: org5-ca
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRouteTCP
+metadata:
+  name: org5-ca
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - match: HostSNI(`org5-ca.localho.st`)
+      services:
+        - name: org5-ca
+          port: 443
+  tls:
+    passthrough: true

@@ -6,10 +6,11 @@ STAGES := core cas orderers peers
 
 generate: ## Genera los manifiestos desde las plantillas
 	./scripts/generate/manifests.sh
+	./scripts/generate/overlays.sh
 
 render-check: generate ## Valida que kustomize renderiza cada etapa
 	@for s in $(STAGES); do \
-	  kubectl kustomize overlays/$(ENV)/$$s > /dev/null && echo "OK  $$s" || { echo "ERROR  $$s"; exit 1; }; done
+	  kubectl kustomize $(BUILD)/manifests/overlay/$$s > /dev/null && echo "OK  $$s" || { echo "ERROR  $$s"; exit 1; }; done
 
 ns:
 	@$(KC) get ns $(NS) >/dev/null 2>&1 || { [ "$(ENV)" != "local" ] && { echo "Falta el namespace $(NS) (lo crea Terraform)"; exit 1; }; $(KC) create ns $(NS); }
@@ -23,7 +24,8 @@ ca-secrets: ns
 	./scripts/network/ca-secrets.sh
 
 $(addprefix stage-,$(STAGES)): stage-%: ns secrets
-	$(KC) apply -k overlays/$(ENV)/$*
+	$(KC) apply -k $(BUILD)/manifests/overlay/$*
+	
 stage-cas: ca-secrets
 
 ca-up: ## CAs: espera issuers, despliega y espera el rollout

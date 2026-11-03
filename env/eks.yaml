@@ -2,10 +2,35 @@ env: eks
 namespace: fabric
 domain: fabric.votium.click
 https_port: 443
-kube_context: votium-eks   # alias que crea: aws eks update-kubeconfig --alias votium-eks
+kube_context: votium-eks    # alias: aws eks update-kubeconfig --alias votium-eks
 peers_per_org: 2
-output_dir: base-eks
+storage_class: gp3
+namespaces:
+  backend: backend
+  traefik: traefik
 aws:
   region: us-east-1
+  cluster_name: CAMBIAR      # nombre del cluster EKS
+  state_bucket: CAMBIAR      # bucket S3 cifrado y versionado para build/eks
+  secrets_prefix: votium/fabric
+  kms_key_id: ""             # opcional: clave KMS para Secrets Manager y S3
 images:
-  registry: auto           # se resuelve con: <cuenta>.dkr.ecr.<región>.amazonaws.com
+  registry: auto             # <cuenta>.dkr.ecr.<región>.amazonaws.com (o ECR_REGISTRY en el entorno)
+  mirror: true
+hardening:
+  network_policies: true
+  zone_spread: true
+  orderer_pdb: true
+# Estimación inicial, sin medir: calibrar con la prueba de carga
+resources:
+  ca:      {requests: {cpu: 50m,  memory: 64Mi},  limits: {memory: 256Mi}}
+  orderer: {requests: {cpu: 100m, memory: 128Mi}, limits: {memory: 512Mi}}
+  peer:    {requests: {cpu: 200m, memory: 384Mi}, limits: {memory: 1Gi}}
+  couchdb: {requests: {cpu: 100m, memory: 384Mi}, limits: {memory: 1Gi}}
+quota:
+  pods: 150
+  requests_memory: 24Gi
+  limits_memory: 48Gi
+backend:
+  orgs: [org1, org5]
+  explorer: {org: org5, user: org5-explorer}   # pendiente de verificar qué permisos pide Explorer

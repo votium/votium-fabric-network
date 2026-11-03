@@ -41,3 +41,12 @@ channel_policies:
   admins:      {type: all, role: admin, group: governors}
   lifecycle:   {type: all, role: peer,  group: governors}
   endorsement: {type: all, role: peer,  group: governors}
+
+# Imágenes de terceros. match: texto exacto en templates/. source: de dónde se copian.
+# repo: repositorio ECR destino (debe existir en Terraform). tag_from: de dónde sale la etiqueta.
+images:
+  - {name: peer,    match: ghcr.io/hyperledger/fabric-peer,    source: ghcr.io/hyperledger/fabric-peer,    repo: votium/fabric-peer,    tag_from: .fabric.version}
+  - {name: orderer, match: ghcr.io/hyperledger/fabric-orderer, source: ghcr.io/hyperledger/fabric-orderer, repo: votium/fabric-orderer, tag_from: .fabric.version}
+  - {name: ca,      match: ghcr.io/hyperledger/fabric-ca,      source: ghcr.io/hyperledger/fabric-ca,      repo: votium/fabric-ca,      tag_from: .fabric.ca_version}
+  - {name: couchdb, match: couchdb,                            source: docker.io/library/couchdb,          repo: votium/couchdb,        tag_from: .fabric.couchdb_version}
+  - {name: builder, match: ghcr.io/hyperledger-labs/fabric-builder-k8s/k8s-fabric-peer, source: ghcr.io/hyperledger-labs/fabric-builder-k8s/k8s-fabric-peer, repo: votium/k8s-fabric-peer, tag_from: .fabric.builder_version}
