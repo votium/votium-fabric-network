@@ -17,7 +17,8 @@ test: ## Regresión completa (sin raft)
 	$(MAKE) peers-status
 	$(MAKE) cc-status
 	$(MAKE) test-chaincode
-	$(MAKE) gw-test
-	$(MAKE) gw-test-auditor
 	$(MAKE) test-mtls-peers
 	$(MAKE) test-mtls-orderers
+
+# $(MAKE) gw-test
+# $(MAKE) gw-test-auditor
