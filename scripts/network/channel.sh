@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Fases 4-5: certs TLS de orderers, bloque génesis, join de orderers al canal.
-source "$(dirname "$0")/lib.sh"
+source "$(dirname "$0")/../lib.sh"
 CHANNEL_NAME="${CHANNEL_NAME:-votium-channel}"
 TLSCA="$BUILD/channel-msp/ordererOrganizations/org0/msp/tlscacerts/tlsca-signcert.pem"
 ADM="$BUILD/enrollments/org0/users/org0admin/msp"

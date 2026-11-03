@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Genera $OUT/ a partir de templates/ y config/fabric/. NO editar $OUT a mano.
-source "$(dirname "$0")/lib.sh"
+source "$(dirname "$0")/../lib.sh"
 cd "$ROOT"
 
 VARS='${NS} ${DOMAIN} ${ORG} ${MSP} ${PEER} ${OTHER_PEER} ${ORDERER} ${ORDERER_MSP} ${FABRIC_VERSION} ${FABRIC_CA_VERSION} ${COUCHDB_VERSION} ${BUILDER_VERSION}'
@@ -9,7 +9,7 @@ render() { envsubst "$VARS" < "templates/$1" > "$2"; }
 kustomization() {  # $1 = directorio de la etapa
   local dir=$1 f
   {
-    echo "# GENERADO por scripts/gen-manifests.sh - no editar"
+    echo "# GENERADO por scripts/generate/manifests.sh - no editar"
     echo "apiVersion: kustomize.config.k8s.io/v1beta1"
     echo "kind: Kustomization"
     echo "namespace: ${NS}"

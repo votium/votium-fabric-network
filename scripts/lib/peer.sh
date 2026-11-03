@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Se carga con: source scripts/peer-env.sh   (requiere haber cargado lib.sh)
 peer_env() {  # org(org1..orgN) peer(peer1|peer2)
   local org=$1 peer=$2
   export FABRIC_CFG_PATH="$ROOT/config/fabric"

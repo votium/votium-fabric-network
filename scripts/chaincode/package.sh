@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # uso: chaincode-package.sh [package|check] [chaincode...]
 # Construye, publica y empaqueta (tipo k8s) cada chaincode de config/chaincodes.yaml.
-source "$(dirname "$0")/lib.sh"
+source "$(dirname "$0")/../lib.sh"
 cc_validate
 MODE="${1:-package}"; shift || true
 CCS="${*:-$(cc_names | tr '\n' ' ')}"

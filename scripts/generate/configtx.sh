@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Genera build/<env>/configtx.yaml desde config/network.yaml (orgs, políticas, Raft)
-source "$(dirname "$0")/lib.sh"
+source "$(dirname "$0")/../lib.sh"
 OUTF="$BUILD/configtx.yaml"
 mkdir -p "$BUILD"
 
@@ -16,7 +16,7 @@ orderer_cert() { echo "./channel-msp/ordererOrganizations/org0/orderers/org0-ord
 
 {
 cat <<EOF
-# GENERADO por scripts/gen-configtx.sh - no editar
+# GENERADO por scripts/generate/configtx.sh - no editar
 ---
 Organizations:
   - &OrdererOrg

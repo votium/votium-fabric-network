@@ -5,7 +5,7 @@ STAGES := core cas orderers peers
         peers-up peers-join peers-status peers-restart network-up net-down
 
 generate: ## Genera los manifiestos desde las plantillas
-	./scripts/gen-manifests.sh
+	./scripts/generate/manifests.sh
 
 render-check: generate ## Valida que kustomize renderiza cada etapa
 	@for s in $(STAGES); do \
@@ -20,7 +20,7 @@ secrets: ns
 	    --from-literal=username=admin --from-literal=password=$$(openssl rand -hex 16)
 
 ca-secrets: ns
-	./scripts/ca-secrets.sh
+	./scripts/network/ca-secrets.sh
 
 $(addprefix stage-,$(STAGES)): stage-%: ns secrets
 	$(KC) apply -k overlays/$(ENV)/$*
@@ -29,47 +29,47 @@ stage-cas: ca-secrets
 ca-up: ## CAs: espera issuers, despliega y espera el rollout
 	$(KC) -n $(NS) wait --for=condition=Ready issuer --all --timeout=90s
 	$(MAKE) stage-cas
-	./scripts/rollout.sh status cas
+	./scripts/network/rollout.sh status cas
 
 identities: ## Enrola identidades (bootstrap, nodos, admins) y crea el MSP de canal
-	./scripts/identities.sh all
+	./scripts/network/identities.sh all
 
 orderers-up: ## Despliega los orderers
 	$(MAKE) stage-orderers
 	$(KC) -n $(NS) wait --for=condition=Ready certificate --all --timeout=180s
-	./scripts/rollout.sh status orderers
+	./scripts/network/rollout.sh status orderers
 
 orderers-restart: ## Reinicio secuencial (mantiene el quórum Raft)
-	./scripts/rollout.sh restart orderers 15
+	./scripts/network/rollout.sh restart orderers 15
 
 channel-genesis: ## Genera configtx y el bloque génesis
-	./scripts/gen-configtx.sh
-	./scripts/channel.sh genesis
+	./scripts/generate/configtx.sh
+	./scripts/network/channel.sh genesis
 
 channel-orderers: ## Une los orderers al canal
-	./scripts/channel.sh join
-	./scripts/channel.sh status
+	./scripts/network/channel.sh join
+	./scripts/network/channel.sh status
 
 channel-status: ## Estado del canal y líder Raft
-	./scripts/channel.sh status
+	./scripts/network/channel.sh status
 
 channel-reset:
-	./scripts/channel.sh remove
+	./scripts/network/channel.sh remove
 
 peers-up: ## Despliega los peers
 	$(MAKE) stage-peers
 	$(KC) -n $(NS) wait --for=condition=Ready certificate --all --timeout=180s
-	./scripts/rollout.sh status peers
+	./scripts/network/rollout.sh status peers
 
 peers-join: ## Une los peers al canal
-	./scripts/peers.sh join
+	./scripts/network/peers.sh join
 
 peers-status: ## Altura, líder gossip y CouchDB de los peers
-	./scripts/peers.sh status
-	./scripts/peers.sh couch
+	./scripts/network/peers.sh status
+	./scripts/network/peers.sh couch
 
 peers-restart:
-	./scripts/rollout.sh restart peers 0
+	./scripts/network/rollout.sh restart peers 0
 
 network-up: ## Red Fabric completa sobre un cluster ya preparado
 	$(MAKE) generate

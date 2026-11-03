@@ -1,7 +1,7 @@
 .PHONY: gw-identity gw-install gw-test gw-test-auditor
 
 gw-identity: ## Crea las identidades <org>-api del cliente
-	./scripts/api-identity.sh org1 org5
+	./scripts/backend/api-identity.sh org1 org5
 
 gw-install:
 	cd gateway-client && npm install @hyperledger/fabric-gateway @grpc/grpc-js

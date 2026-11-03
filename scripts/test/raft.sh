@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-source "$(dirname "$0")/lib.sh"
-source "$ROOT/scripts/peer-env.sh"
+source "$(dirname "$0")/../lib.sh"
 CH="${CHANNEL_NAME:-votium-channel}"
 OTLS="$BUILD/channel-msp/ordererOrganizations/org0/msp/tlscacerts/tlsca-signcert.pem"
 set +e

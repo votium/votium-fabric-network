@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Fase 3: enrolamiento bootstrap, MSP de nodos (como Secrets), admins y MSP de canal.
 # Idempotente: se puede relanzar sin duplicar identidades.
-source "$(dirname "$0")/lib.sh"
+source "$(dirname "$0")/../lib.sh"
 
 CA_URL() { echo "https://${1}-ca.${DOMAIN}:${HTTPS_PORT}"; }
 

@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # Ciclo de vida del chaincode (k8s builder): precheck, install, approve, ready, commit, status.
 # Versión, secuencia, política y orgs salen de config/chaincodes.yaml y config/network.yaml.
-source "$(dirname "$0")/lib.sh"
-source "$ROOT/scripts/peer-env.sh"
+source "$(dirname "$0")/../lib.sh"
 cc_validate
 CH="$CHANNEL_NAME"
 CCS="${CCS:-$(cc_names | tr '\n' ' ')}"      # CCS="voting" limita la operación a un subconjunto
