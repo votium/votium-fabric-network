@@ -8,6 +8,7 @@ ifeq ($(wildcard build/env.$(ENV).mk),)
 $(error No se pudo cargar env/$(ENV).yaml: comprueba que exista y que yq (Mike Farah) esté instalado)
 endif
 include build/env.$(ENV).mk
+BUILD := build/$(ENV)
 
 KC = kubectl --context $(KUBE_CONTEXT)
 
