@@ -1,23 +1,13 @@
 #!/usr/bin/env bash
-source "$(dirname "$0")/lib.sh"
-source "$ROOT/scripts/peer-env.sh"
+source "$(dirname "$0")/../lib.sh"
+source "$ROOT/scripts/lib/testing.sh"
 CH="${CHANNEL_NAME:-votium-channel}"
 OTLS="$BUILD/channel-msp/ordererOrganizations/org0/msp/tlscacerts/tlsca-signcert.pem"
 set +e
 FAILED=0
 E="raft$(date +%s)"
 
-expect() {
-  local want=$1 name=$2 out rc; shift 2
-  out=$("$@" 2>&1); rc=$?
-  if { [ "$want" = pass ] && [ $rc -eq 0 ]; } || { [ "$want" = fail ] && [ $rc -ne 0 ]; }; then
-    echo "OK     $name"
-  else
-    echo "FALLO  $name (rc=$rc, esperado: $want)"; echo "$out" | tail -4; FAILED=1
-  fi
-}
 
-cargs() { local fn=$1; shift; jq -cn --arg f "$fn" '{function:$f,Args:$ARGS.positional}' --args "$@"; }
 
 # invoke_via <indice_orderer> <id_candidato>
 invoke_via() {

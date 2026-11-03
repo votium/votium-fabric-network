@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Registra y enrola una identidad tipo client (<org>-api) para el backend.
-source "$(dirname "$0")/lib.sh"
+source "$(dirname "$0")/../lib.sh"
 ORGS="${*:-org1 org5}"
 
 for org in $ORGS; do

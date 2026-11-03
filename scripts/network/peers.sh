@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Fase 6: certs de cliente TLS, join de los 10 peers, estado.
-source "$(dirname "$0")/lib.sh"
-source "$ROOT/scripts/peer-env.sh"
+source "$(dirname "$0")/../lib.sh"
 CHANNEL_NAME="${CHANNEL_NAME:-votium-channel}"
 
 each_peer() {  # each_peer funcion  -> funcion org peer, para los 10 peers

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # uso: rollout.sh status|restart <cas|orderers|peers> [pausa_seg]
-source "$(dirname "$0")/lib.sh"
+source "$(dirname "$0")/../lib.sh"
 action=${1:?acción}; group=${2:?grupo}; pause=${3:-0}
 deploys() {
   local n i p
