@@ -33,7 +33,7 @@ join_one() {
 cmd_join() {
   [ -f "$BUILD/genesis_block.pb" ] || { echo "Falta el génesis: make channel-genesis"; exit 1; }
   cmd_tls_clients
-  log "Uniendo los 10 peers a $CHANNEL_NAME"
+  log "Uniendo los peers a $CHANNEL_NAME"
   each_peer join_one
 }
 
@@ -47,7 +47,7 @@ status_one() {
 }
 
 cmd_status() {
-  log "Estado de los 10 peers (altura del ledger y líder gossip)"
+  log "Estado de los peers (altura del ledger y líder gossip)"
   printf '%-12s %-14s %s\n' PEER ALTURA LIDER
   each_peer status_one
 }
