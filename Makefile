@@ -28,7 +28,7 @@ help: ## Muestra esta ayuda
 show-config: ## Muestra la configuración resuelta y las políticas
 	./scripts/show-config.sh
 
-up: ## Despliegue completo del entorno
+up: ## Despliegue completo del entorno (local: cluster + red + chaincodes)
 	$(MAKE) up-$(ENV)
 
 up-local:
@@ -37,4 +37,4 @@ up-local:
 	$(MAKE) cc-up
 	$(MAKE) gw-identity
 
-down: net-down ## Elimina la red Fabric (solo local)
+down: net-down ## [local] Elimina la red Fabric y su estado generado
