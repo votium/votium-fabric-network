@@ -1,6 +1,0 @@
-{
-  "dependencies": {
-    "@grpc/grpc-js": "^1.14.7",
-    "@hyperledger/fabric-gateway": "^1.13.0"
-  }
-}

@@ -19,6 +19,3 @@ test: ## Regresión completa (sin raft)
 	$(MAKE) test-chaincode
 	$(MAKE) test-mtls-peers
 	$(MAKE) test-mtls-orderers
-
-# $(MAKE) gw-test
-# $(MAKE) gw-test-auditor

@@ -35,6 +35,5 @@ up-local:
 	$(MAKE) cluster-up
 	$(MAKE) network-up
 	$(MAKE) cc-up
-	$(MAKE) gw-identity
 
 down: net-down ## [local] Elimina la red Fabric y su estado generado
