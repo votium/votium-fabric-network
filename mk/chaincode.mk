@@ -1,20 +1,21 @@
-.PHONY: cc-package cc-check cc-precheck cc-deploy cc-status cc-up
+# mk/chaincode.mk
+.PHONY: cc-resolve cc-package cc-precheck cc-deploy cc-status cc-up
 
-cc-package: ## Construye, publica y empaqueta los chaincodes
+cc-resolve: ## Muestra repo, tag y digest de cada chaincode (no empaqueta)
+	./scripts/chaincode/package.sh resolve
+
+cc-package: ## Resuelve la imagen de cada chaincode y genera su paquete
 	./scripts/chaincode/package.sh package
 
-cc-check: ## Comprueba que cada imagen de chaincode carga
-	./scripts/chaincode/package.sh check
-
-cc-precheck:
+cc-precheck: ## Comprobaciones previas al ciclo de vida
 	./scripts/chaincode/lifecycle.sh precheck
 
-cc-deploy: ## install, approve y commit (versión, política y orgs: config/chaincodes.yaml)
+cc-deploy: ## install, approve y commit (política, versión y orgs: config/chaincodes.yaml)
 	./scripts/chaincode/lifecycle.sh all
 
 cc-status: ## Definiciones confirmadas y pods de chaincode
 	./scripts/chaincode/lifecycle.sh status
 
-cc-up:
+cc-up: ## Empaquetar y desplegar
 	$(MAKE) cc-package
 	$(MAKE) cc-deploy

@@ -1,23 +1,50 @@
-# install_on: "all" o una lista de orgs. La política admite group: <grupo> u orgs: [..]
+# Gobernanza y contrato esperado de cada chaincode. El código vive en votium-chaincode.
+# Cualquier imagen nueva exige subir version y sequence a la vez.
+defaults:
+  repo_prefix: votium/cc- # repo ECR = <repo_prefix><name> (se puede sobreescribir con image_repo)
+
+# Campos por chaincode:
+#   contract:      nombre del contrato dentro del chaincode
+#   image_tag:     tag publicado por el pipeline (inmutable). Por defecto: version
+#   image_digest:  opcional. Fija el digest aprobado; en modo registry se exige que coincida
+#   functions:     funciones que debe exponer el contrato (se comprueba con make test-chaincode)
+#   install_on:    "all" o lista de orgs
 chaincodes:
-  - name: voting
-    source: chaincode/voting
-    image_repo: votium/cc-voting
+  - name: elections
+    contract: Elections
     version: "1.0"
     sequence: 1
-    policy: {type: n_of, n: 3, role: peer, group: governors}
+    policy: { type: all, role: peer, group: governors }
     install_on: all
-  - name: election-admin
-    source: chaincode/election-admin
-    image_repo: votium/cc-election-admin
-    version: "1.0"
-    sequence: 1
-    policy: {type: all, role: peer, group: governors}
-    install_on: all
+    functions:
+      [
+        CreateElection,
+        StartElection,
+        CancelElection,
+        CloseElection,
+        PublishElection,
+        GetElection,
+        ListElections,
+      ]
   - name: candidates
-    source: chaincode/candidates
-    image_repo: votium/cc-candidates
+    contract: Candidates
     version: "1.0"
     sequence: 1
-    policy: {type: all, role: peer, group: administrative}
+    policy: { type: all, role: peer, group: administrative }
     install_on: all
+    functions: [RegisterCandidate, GetCandidate, ListCandidates]
+  - name: voters
+    contract: Voters
+    version: "1.0"
+    sequence: 1
+    policy: { type: all, role: peer, group: administrative }
+    install_on: all
+    functions:
+      [RegisterVoters, GetVoterStatus, IssueToken, MarkVoted, MarkVotedBatch]
+  - name: voting
+    contract: Voting
+    version: "1.0"
+    sequence: 1
+    policy: { type: n_of, n: 3, role: peer, group: governors }
+    install_on: all
+    functions: [CastVote, GetVotesByElection, GetTally, GetLiveTally]
