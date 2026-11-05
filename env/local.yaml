@@ -3,7 +3,7 @@ namespace: fabric
 domain: localho.st
 https_port: 443
 kube_context: kind-votium-fabric
-peers_per_org: 1          # limitado por la memoria de Docker Desktop
+peers_per_org: 1 # limitado por la memoria de Docker Desktop
 storage_class: standard
 cluster:
   kind_name: votium-fabric
@@ -13,10 +13,13 @@ cluster:
   traefik_chart_version: 42.2.0
 images:
   registry: localhost:5000
-  mirror: false           # en local se usan las imágenes de ghcr.io directamente
+  mirror: false # en local se usan las imágenes de ghcr.io directamente
 hardening:
   network_policies: false
   zone_spread: false
   orderer_pdb: false
 backend:
   orgs: [org1, org5]
+chaincodes:
+  source: build
+  build_path: "../votium-chaincode/chaincodes/{name}" # relativa a este repo; {name} = nombre del chaincode. CAMBIAR si el layout difiere

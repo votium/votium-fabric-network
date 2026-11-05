@@ -19,5 +19,5 @@ for cc in $(cc_names); do
   echo "  $cc  v$(cc_field "$cc" .version) seq $(cc_field "$cc" .sequence)  etiqueta $(cc_label "$cc")"
   echo "    política:   $(cc_policy "$cc")"
   echo "    instala en: $(cc_orgs "$cc" | tr '\n' ' ')"
-  echo "    imagen:     $(cc_field "$cc" .image_repo)"
+  echo "    imagen:     $(cc_repo "$cc"):$(cc_tag "$cc")"
 done

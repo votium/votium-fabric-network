@@ -60,7 +60,7 @@ for r in secrets deployments persistentvolumeclaims certificates.cert-manager.io
 done
 
 echo "== ECR"
-REPOS="$(net '.images[].repo') $(for c in $(cc_names); do cc_field "$c" .image_repo; done)"
+REPOS="$(net '.images[].repo') $(for c in $(cc_names); do cc_repo "$c"; done)"
 for r in $REPOS; do chk fail "repositorio ECR $r" aws ecr describe-repositories --repository-names "$r" --region "$REGION"; done
 
 echo "== S3, DNS y Secrets Manager"
