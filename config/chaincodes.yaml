@@ -47,4 +47,4 @@ chaincodes:
     sequence: 1
     policy: { type: n_of, n: 3, role: peer, group: governors }
     install_on: all
-    functions: [CastVote, GetVotesByElection, GetTally, GetLiveTally]
+    functions: [CastVote, GetVotesByElection, GetTally]
