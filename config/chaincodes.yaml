@@ -2,7 +2,6 @@
 # Cualquier imagen nueva exige subir version y sequence a la vez.
 defaults:
   repo_prefix: votium/cc- # repo ECR = <repo_prefix><name> (se puede sobreescribir con image_repo)
-
 # Campos por chaincode:
 #   contract:      nombre del contrato dentro del chaincode
 #   image_tag:     tag publicado por el pipeline (inmutable). Por defecto: version
@@ -12,7 +11,7 @@ defaults:
 chaincodes:
   - name: elections
     contract: Elections
-    version: "1.0"
+    version: "1.1.0"
     sequence: 1
     policy: { type: all, role: peer, group: governors }
     install_on: all
@@ -26,25 +25,33 @@ chaincodes:
         GetElection,
         ListElections,
       ]
+    image_tag: v1.1.0
+    image_digest: sha256:b910aa09211d1adec8fb3b3c717a1fe04fb2c32220ad1d65eeeaa2b7255b876c
   - name: candidates
     contract: Candidates
-    version: "1.0"
+    version: "1.0.0"
     sequence: 1
     policy: { type: all, role: peer, group: administrative }
     install_on: all
     functions: [RegisterCandidate, GetCandidate, ListCandidates]
+    image_tag: v1.0.0
+    image_digest: sha256:55fe62512a35bcfc3493c770031f5b8145c82fc965ff66446c1e5f719b3da0ab
   - name: voters
     contract: Voters
-    version: "1.0"
+    version: "1.0.0"
     sequence: 1
     policy: { type: all, role: peer, group: administrative }
     install_on: all
     functions:
       [RegisterVoters, GetVoterStatus, IssueToken, MarkVoted, MarkVotedBatch]
+    image_tag: v1.0.0
+    image_digest: sha256:4b1c50feb743bb244fff4b4f5637684136ce78ea3e0c98f6c54203a475ce5d4e
   - name: voting
     contract: Voting
-    version: "1.0"
+    version: "1.0.0"
     sequence: 1
     policy: { type: n_of, n: 3, role: peer, group: governors }
     install_on: all
     functions: [CastVote, GetVotesByElection, GetTally]
+    image_tag: v1.0.0
+    image_digest: sha256:8fccc6664210f235c92a84bcd40c0980da46ab7c302e2d843d0b9d99deeaf3f8
