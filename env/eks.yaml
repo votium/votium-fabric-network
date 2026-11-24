@@ -30,7 +30,7 @@ resources:
 quota:
   pods: 150
   requests_memory: 24Gi
-  limits_memory: 48Gi
+  limits_memory: 54Gi
 backend:
   orgs: [org1, org5]
   explorer: {org: org5, user: org5-explorer} # pendiente de verificar qué permisos pide Explorer
