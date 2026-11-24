@@ -17,6 +17,16 @@ orderer_args() {  # org -> rellena ORD con flags del orderer (TLS + mTLS)
 }
 pkg()    { echo "$BUILD/chaincode/$1/$1.tgz"; }
 pkg_id() { peer_env org1 peer1; peer lifecycle chaincode calculatepackageid "$(pkg "$1")"; }
+# Instala en el peer de peer_env. "already successfully installed" es éxito: pasa cuando
+# queryinstalled falla de forma transitoria y el paquete ya estaba instalado.
+install_pkg() {
+  local out
+  out=$(peer lifecycle chaincode install "$1" 2>&1) && { echo "$out"; return 0; }
+  if grep -q "already successfully installed" <<<"$out"; then
+    echo "  (ya estaba instalado)"; return 0
+  fi
+  echo "$out" >&2; return 1
+}
 
 cmd_precheck() {
   log "Comprobaciones previas"
@@ -53,7 +63,7 @@ cmd_install() {
           echo "  $cc en $org-peer$p: ya instalado"; continue
         fi
         echo "  $cc en $org-peer$p: instalando"
-        retry 3 peer lifecycle chaincode install "$(pkg "$cc")"
+        retry 3 install_pkg "$(pkg "$cc")"
       done
     done
   done
