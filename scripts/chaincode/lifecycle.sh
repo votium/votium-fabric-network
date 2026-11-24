@@ -89,12 +89,18 @@ cmd_ready() {
 
 cmd_commit() {
   log "commit, endosado por las orgs de LifecycleEndorsement"
-  local cc o pa
+  local cc o pa want have
   for cc in $CCS; do
     peer_env org1 peer1; orderer_args org1
-    if peer lifecycle chaincode querycommitted --channelID "$CH" --name "$cc" >/dev/null 2>&1; then
-      echo "  $cc: ya confirmado"; continue
+    # Compara la secuencia confirmada con la pedida: si solo se mira que exista, un upgrade nunca se confirma.
+    want=$(cc_field "$cc" .sequence)
+    have=$(peer lifecycle chaincode querycommitted --channelID "$CH" --name "$cc" --output json 2>/dev/null \
+           | jq -r '.sequence // 0' 2>/dev/null || echo 0)
+    have=${have:-0}
+    if [ "$have" -ge "$want" ]; then
+      echo "  $cc: ya confirmado (sequence $have)"; continue
     fi
+    echo "  $cc: sequence confirmada $have -> $want"
     pa=()
     for o in $(lifecycle_orgs); do
       pa+=(--peerAddresses "$o-peer1.${DOMAIN}:${HTTPS_PORT}" --tlsRootCertFiles "$(tls_root "$o")")
