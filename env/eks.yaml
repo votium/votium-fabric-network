@@ -2,7 +2,7 @@ env: eks
 namespace: fabric
 domain: fabric.votium.click
 https_port: 443
-kube_context: votium-eks # alias: aws eks update-kubeconfig --alias votium-eks
+kube_context: votium-prod
 peers_per_org: 2
 storage_class: gp3
 namespaces:
@@ -15,7 +15,7 @@ aws:
   secrets_prefix: votium/fabric
   kms_key_id: "" # opcional: clave KMS para Secrets Manager y S3
 images:
-  registry: auto # <cuenta>.dkr.ecr.<región>.amazonaws.com (o ECR_REGISTRY en el entorno)
+  registry: 205080701190.dkr.ecr.us-east-1.amazonaws.com
   mirror: true
 hardening:
   network_policies: true

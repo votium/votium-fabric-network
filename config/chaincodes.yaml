@@ -1,7 +1,5 @@
-# Gobernanza y contrato esperado de cada chaincode. El código vive en votium-chaincode.
-# Cualquier imagen nueva exige subir version y sequence a la vez.
 defaults:
-  repo_prefix: votium/cc- # repo ECR = <repo_prefix><name> (se puede sobreescribir con image_repo)
+  repo_prefix: votium/cc-
 # Campos por chaincode:
 #   contract:      nombre del contrato dentro del chaincode
 #   image_tag:     tag publicado por el pipeline (inmutable). Por defecto: version
@@ -11,9 +9,9 @@ defaults:
 chaincodes:
   - name: elections
     contract: Elections
-    version: "1.1.0"
+    version: "1.0.0"
     sequence: 1
-    policy: { type: all, role: peer, group: governors }
+    policy: {type: all, role: peer, group: governors}
     install_on: all
     functions:
       [
@@ -25,33 +23,33 @@ chaincodes:
         GetElection,
         ListElections,
       ]
-    image_tag: v1.1.0
-    image_digest: sha256:b910aa09211d1adec8fb3b3c717a1fe04fb2c32220ad1d65eeeaa2b7255b876c
+    image_tag: v1.0.0
+    image_digest: sha256:ff156600c1cc55a654273188033c340639caa0f09833d20b3ef8ba8e25d438bf
   - name: candidates
     contract: Candidates
     version: "1.0.0"
     sequence: 1
-    policy: { type: all, role: peer, group: administrative }
+    policy: {type: all, role: peer, group: administrative}
     install_on: all
     functions: [RegisterCandidate, GetCandidate, ListCandidates]
     image_tag: v1.0.0
-    image_digest: sha256:55fe62512a35bcfc3493c770031f5b8145c82fc965ff66446c1e5f719b3da0ab
+    image_digest: sha256:b1d1fe42aa5f390ff3059c01ffc7dd3690b949bac3fd0b4a7200981cfa4dc696
   - name: voters
     contract: Voters
     version: "1.0.0"
     sequence: 1
-    policy: { type: all, role: peer, group: administrative }
+    policy: {type: all, role: peer, group: administrative}
     install_on: all
     functions:
       [RegisterVoters, GetVoterStatus, IssueToken, MarkVoted, MarkVotedBatch]
     image_tag: v1.0.0
-    image_digest: sha256:4b1c50feb743bb244fff4b4f5637684136ce78ea3e0c98f6c54203a475ce5d4e
+    image_digest: sha256:ecbf448a6dc9e2addaf3c78e8bfa2b10d4b17154cef41b209c8e9f93e8209c53
   - name: voting
     contract: Voting
     version: "1.0.0"
     sequence: 1
-    policy: { type: n_of, n: 3, role: peer, group: governors }
+    policy: {type: n_of, n: 3, role: peer, group: governors}
     install_on: all
     functions: [CastVote, GetVotesByElection, GetTally]
     image_tag: v1.0.0
-    image_digest: sha256:8fccc6664210f235c92a84bcd40c0980da46ab7c302e2d843d0b9d99deeaf3f8
+    image_digest: sha256:c6904db5344bc47b2e31c4432a1a951d18fe9aa1c599442539391624e0ef9c48
