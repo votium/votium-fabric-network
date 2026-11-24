@@ -40,17 +40,21 @@ cmd_precheck() {
 }
 
 cmd_install() {
-  log "Instalando paquetes en peer1 de cada org"
-  local cc org id
+  log "Instalando paquetes en todos los peers de cada org ($PEERS_PER_ORG por org)"
+  # Cada peer que pueda endosar necesita el paquete: el Gateway reparte entre peer1..peerN,
+  # y un peer sin el paquete de la sequence vigente hace fallar el endorsement.
+  local cc org id p
   for cc in $CCS; do
+    id=$(pkg_id "$cc")
     for org in $(cc_orgs "$cc"); do
-      peer_env "$org" peer1
-      id=$(pkg_id "$cc")
-      if peer lifecycle chaincode queryinstalled 2>/dev/null | grep -q "$id"; then
-        echo "  $cc en $org: ya instalado"; continue
-      fi
-      echo "  $cc en $org: instalando"
-      retry 3 peer lifecycle chaincode install "$(pkg "$cc")"
+      for p in $(seq 1 "$PEERS_PER_ORG"); do
+        peer_env "$org" "peer$p"
+        if peer lifecycle chaincode queryinstalled 2>/dev/null | grep -q "$id"; then
+          echo "  $cc en $org-peer$p: ya instalado"; continue
+        fi
+        echo "  $cc en $org-peer$p: instalando"
+        retry 3 peer lifecycle chaincode install "$(pkg "$cc")"
+      done
     done
   done
 }
