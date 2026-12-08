@@ -2,10 +2,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Copia exclusivamente imágenes linux/arm64 a ECR (AWS Graviton).
+# Copia imágenes exclusivamente linux/arm64 a ECR (AWS Graviton).
 # Idempotente: omite las etiquetas que ya existen.
 # DRY_RUN=1 muestra las operaciones sin ejecutarlas.
-# Requiere: skopeo, aws, yq.
+# Requiere: Docker, Docker Buildx y AWS CLI.
 
 source "$(dirname "$0")/../lib.sh"
 
@@ -20,19 +20,25 @@ echo "Destino: $REG"
 echo "Plataforma: linux/arm64 (AWS Graviton)"
 
 if [ "$DRY" != 1 ]; then
-  command -v skopeo >/dev/null 2>&1 \
-    || die "Hace falta instalar skopeo"
+  command -v docker >/dev/null 2>&1 \
+    || die "Docker no está instalado"
 
   command -v aws >/dev/null 2>&1 \
-    || die "Hace falta instalar AWS CLI"
+    || die "AWS CLI no está instalado"
 
-  PW=$(aws ecr get-login-password --region "$REGION")
+  docker buildx version >/dev/null 2>&1 \
+    || die "Docker Buildx no está disponible"
 
-  echo "$PW" | skopeo login \
-    --username AWS \
-    --password-stdin "$REG"
+  docker info >/dev/null 2>&1 \
+    || die "Docker Engine no está disponible"
 
-  unset PW
+  aws ecr get-login-password --region "$REGION" \
+    | docker login --username AWS --password-stdin "$REG"
+
+  # Crear builder si no existe uno disponible.
+  if ! docker buildx inspect >/dev/null 2>&1; then
+    docker buildx create --name votium-builder --use
+  fi
 fi
 
 for n in $(net '.images[].name'); do
@@ -55,11 +61,19 @@ for n in $(net '.images[].name'); do
 
   echo "  copiando $src:$tag (linux/arm64)"
 
-  skopeo copy \
-    --override-os linux \
-    --override-arch arm64 \
-    "docker://$src:$tag" \
-    "docker://$REG/$repo:$tag"
+  # Descargar exclusivamente ARM64.
+  docker pull --platform linux/arm64 "$src:$tag"
+
+  # Etiquetar para ECR.
+  docker tag \
+    "$src:$tag" \
+    "$REG/$repo:$tag"
+
+  # Publicar en ECR.
+  docker push "$REG/$repo:$tag"
+
+  # Limpiar imágenes locales.
+  docker image rm "$REG/$repo:$tag" "$src:$tag" >/dev/null 2>&1 || true
 
   echo "  [OK] $repo:$tag"
 done
