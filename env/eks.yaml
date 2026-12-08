@@ -11,11 +11,11 @@ namespaces:
 aws:
   region: us-east-1
   cluster_name: votium-prod
-  state_bucket: votium-prod-fabric-build-205080701190 # bucket S3 cifrado y versionado para build/eks
+  state_bucket: votium-prod-fabric-build-565007601367 # bucket S3 cifrado y versionado para build/eks
   secrets_prefix: votium/fabric
   kms_key_id: "" # opcional: clave KMS para Secrets Manager y S3
 images:
-  registry: 205080701190.dkr.ecr.us-east-1.amazonaws.com
+  registry: 565007601367.dkr.ecr.us-east-1.amazonaws.com
   mirror: true
 hardening:
   network_policies: true
