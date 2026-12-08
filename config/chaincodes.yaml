@@ -9,8 +9,8 @@ defaults:
 chaincodes:
   - name: elections
     contract: Elections
-    version: "1.2.0"
-    sequence: 2
+    version: "1.0.0"
+    sequence: 1
     policy: {type: all, role: peer, group: governors}
     install_on: all
     functions:
@@ -23,33 +23,33 @@ chaincodes:
         GetElection,
         ListElections,
       ]
-    image_tag: v1.2.0
-    image_digest: sha256:4a8efb83c3e0ef60040185248911678f83e72346ab94b40e3d70056da212ece0
+    image_tag: v1.0.0
+    image_digest: sha256:147b9db269eedd3eec747617cc25698940745daf76e33b207e413b8d344088ea
   - name: candidates
     contract: Candidates
-    version: "1.1.0"
-    sequence: 2
+    version: "1.0.0"
+    sequence: 1
     policy: {type: all, role: peer, group: administrative}
     install_on: all
     functions: [RegisterCandidate, GetCandidate, ListCandidates]
-    image_tag: v1.1.0
-    image_digest: sha256:02cb9441599615d8de04b147c3024d35056a09438b36ec92009d6a70241dab4c
+    image_tag: v1.0.0
+    image_digest: sha256:e422b7e8bc770acdd1cc132ee59fd24e61eaaa3cde0baf66ee310aebf09d19d2
   - name: voters
     contract: Voters
-    version: "1.1.0"
-    sequence: 2
+    version: "1.0.0"
+    sequence: 1
     policy: {type: all, role: peer, group: administrative}
     install_on: all
     functions:
       [RegisterVoters, GetVoterStatus, IssueToken, MarkVoted, MarkVotedBatch]
-    image_tag: v1.1.0
-    image_digest: sha256:3a1cde99655529786493c403c3ca5e9a97386bd7999e730995aa14164b01b2a5
+    image_tag: v1.0.0
+    image_digest: sha256:906b2c32f4979e34705c4adb49d02efc36ee78180761e97366013112718e3c33
   - name: voting
     contract: Voting
-    version: "1.1.0"
-    sequence: 2
+    version: "1.0.0"
+    sequence: 1
     policy: {type: n_of, n: 3, role: peer, group: governors}
     install_on: all
     functions: [CastVote, GetVotesByElection, GetTally]
-    image_tag: v1.1.0
-    image_digest: sha256:6a35fc344d69639bd3a6d831d4fef0a33042aeae1c1eb3dc609773e4cc30eacb
+    image_tag: v1.0.0
+    image_digest: sha256:5e8b3449cf3c08d79907c8e86a43dfa7eb4e6da31564dcaa55f4eef10fe5e178
